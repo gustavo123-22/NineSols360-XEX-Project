@@ -1,0 +1,18 @@
+# Build output
+build/
+dist/
+*.xex
+*.elf
+*.map
+*.o
+*.obj
+*.log
+
+# Local SDK/toolchain paths
+toolchain-local.cmake
+xbox360/toolchain-local.cmake
+
+# Original game dump / copyrighted content
+exefs/
+romfs/
+game_dump/
