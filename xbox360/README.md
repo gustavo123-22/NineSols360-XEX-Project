@@ -1,34 +1,11 @@
-# NineSols360 — Xbox 360 build
+# NineSols360 — diagnóstico de vídeo/controle para Xbox 360
 
-This folder currently builds a **toolchain test title** (`default.xex`) with the public
-`xenosworks/xsdk` PowerPC/Xenon toolchain. It is not yet a playable port of Nine Sols.
+Este alvo foi ajustado depois de analisar o vídeo enviado. O código anterior apenas escrevia três mensagens em `stdout` e retornava de `main()`: não desenhava vídeo e terminava imediatamente, comportamento compatível com a tela preta breve seguida pelo retorno à dashboard.
 
-## Build in GitHub Actions
+A versão atual é um **teste de bring-up de vídeo e controle**, não um port jogável de Nine Sols. Ela tenta mostrar a tela de abertura do XSDK, abre a apresentação 720p, mantém o título ativo enquanto apresenta quadros e varia a cor da tela com os analógicos e gatilhos. Pressionar **Back** encerra o título; sair pelo Guide/Home também retorna à dashboard. Se a inicialização de GPU/display ou a apresentação falhar, a função registra o código de erro no arquivo `.log` ao lado do XEX e fecha os recursos que conseguiu abrir.
 
-The workflow at `.github/workflows/build.yml` builds the Xenon GCC toolchain, builds the
-xsdk runtime, compiles `xbox360/src/main.cpp`, packages the ELF as XEX2, and uploads
-`default.xex` as an Actions artifact.
+## Limites de validação
 
-Run it from GitHub: **Actions → Build NineSols360 XEX → Run workflow**.
+A versão foi compilada com `xenosworks/xsdk`; o arquivo foi identificado estaticamente como XEX2. Ela não foi executada em console nem em emulador, portanto isso não valida funcionamento no hardware. O analisador do XSDK também apontou três instruções que o Xenia não implementa. Um build bem-sucedido não certifica segurança nem compatibilidade do XEX.
 
-## Important limitation
-
-The Android source is a Switch ARM64 static recompilation using Horizon/NVN and Vulkan.
-Xbox 360 uses PowerPC Xenon and Xenos. The Android APK, ARM64 libraries, Vulkan backend,
-Horizon services and original game modules cannot be reused as an Xbox 360 executable.
-
-The generated XEX only proves that the Xenon toolchain and XEX packaging pipeline work.
-A playable port still needs a new Xbox 360 platform layer, renderer, input/audio/storage
-integration, and game-code adaptation. No proprietary game files are included.
-
-
-## Saída do build
-
-O artefato para copiar ao Xbox 360 é `default.xex` (XEX2). Durante o processo,
-o compilador gera um ELF intermediário; `xsdk_add_xex()` chama `elf2xex.py`
-para empacotá-lo em XEX2. O ELF não é o arquivo final. O workflow valida o
-magic `XEX2` antes de publicar o artefato.
-
-Este scaffold ainda é apenas um executável de bring-up, não contém o jogo Nine
-Sols portado. Um build bem-sucedido confirma a geração do título de teste, não
-a compatibilidade ou execução do jogo completo.
+O projeto original fornecido contém um projeto Android e não inclui o jogo, seus assets, runtime de jogo ou uma camada de plataforma completa. Este diagnóstico não executa Nine Sols. Como houve um relato anterior de desligamento do console com outro XEX, não use o XEX em console sem validação independente.
